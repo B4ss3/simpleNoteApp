@@ -1,9 +1,24 @@
 let notes= []
+let editingNoteId = null
 
-function openNoteDialog(){
+function openNoteDialog(noteId = null) {
     const dialog = document.getElementById("noteDialog");
     const titleInput = document.getElementById("noteTitle");
     const contentInput = document.getElementById("noteContent");
+
+    if (noteId) {
+        const noteToEdit = notes.find(note => note.id === noteId);
+        editingNoteId = noteId;
+        document.getElementById("dialogTitle").textContent = "Edit Note"
+        titleInput.value = noteToEdit.title;
+        contentInput.value = noteToEdit.content;
+    }
+    else {
+        editingNoteId = null;
+        document.getElementById("dialogTitle").textContent = "Add New Note"
+        titleInput.value = "";
+        contentInput.value = "";
+    }
 
     dialog.showModal()
     titleInput.focus()
@@ -19,11 +34,22 @@ function saveNote(event){
     const title = document.getElementById("noteTitle").value.trim();
     const content = document.getElementById("noteContent").value.trim();
 
-    notes.unshift({
-        id: generateId(),
-        title: title,
-        content: content
-    })
+    if(editingNoteId){
+        const noteIndex = notes.findIndex(note => note.id === editingNoteId)
+        notes[noteIndex] = {
+            ...notes[noteIndex],
+            title: title,
+            content: content
+        }
+
+    }else{
+
+        notes.unshift({
+            id: generateId(),
+            title: title,
+            content: content
+        })
+    }
 
     saveNotes()
     renderNotes()
@@ -38,6 +64,17 @@ function saveNotes(){
     localStorage.setItem("quickNotes", JSON.stringify(notes))
 }
 
+function loadNotes(){
+    const savedNotes = localStorage.getItem("quickNotes")
+    return savedNotes ? JSON.parse(savedNotes) : []
+}
+
+function deleteNote(id){
+    notes = notes.filter(note => note.id !== id)
+    saveNotes()
+    renderNotes()
+}
+
 function renderNotes(){
     const notesContainer = document.getElementById("notesContainer")
 
@@ -45,15 +82,14 @@ function renderNotes(){
         <div class="note-card">
             <h3 class="note-title">${note.title}</h3>
             <p class="note-content">${note.content}</p>
+            <div class="note-actions">
+                <button class="edit-btn" onclick="openNoteDialog('${note.id}')" title="Edit Note">✏️</button>
+                <button class="delete-btn" onclick="deleteNote('${note.id}')" title="Delete Note">🗑️</button>
+            </div>
         </div>
         `).join("")
         
 }
-function loadNotes(){
-    const savedNotes = localStorage.getItem("quickNotes")
-    return savedNotes ? JSON.parse(savedNotes) : []
-}
-
 document.addEventListener("DOMContentLoaded", function(){
     notes = loadNotes()
     renderNotes()
