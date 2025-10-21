@@ -26,6 +26,8 @@ function saveNote(event){
     })
 
     saveNotes()
+    renderNotes()
+    closeNoteDialog()
 }
 
 function generateId(){
@@ -36,7 +38,25 @@ function saveNotes(){
     localStorage.setItem("quickNotes", JSON.stringify(notes))
 }
 
+function renderNotes(){
+    const notesContainer = document.getElementById("notesContainer")
+
+    notesContainer.innerHTML = notes.map(note => `
+        <div class="note-card">
+            <h3 class="note-title">${note.title}</h3>
+            <p class="note-content">${note.content}</p>
+        </div>
+        `).join("")
+        
+}
+function loadNotes(){
+    const savedNotes = localStorage.getItem("quickNotes")
+    return savedNotes ? JSON.parse(savedNotes) : []
+}
+
 document.addEventListener("DOMContentLoaded", function(){
+    notes = loadNotes()
+    renderNotes()
 
     document.getElementById("noteForm").addEventListener("submit", saveNote)
 
